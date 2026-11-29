@@ -1,0 +1,344 @@
+```html
+<!DOCTYPE html>
+<html lang="ja" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tomori — 自分の味方になるジャーナル</title>
+
+  <!-- PWA / スマホのホーム画面追加用メタタグ -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tomori" />
+  <meta name="theme-color" content="#F8FAFC" id="meta-theme-color" />
+  <meta name="description" content="日々の小さなよかったこと・できたことを記録し、自己肯定感を穏やかに高めるパーソナルジャーナル。" />
+
+  <!-- フォント（オフライン時はシステムフォントへ自然にフォールバック） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', '-apple-system', 'BlinkMacSystemFont', '"Hiragino Sans"', '"Yu Gothic"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#F1F5F9',
+              100: '#E2E8F0',
+              700: '#24365B',
+              800: '#1B2A4A',
+              900: '#0F172A',
+              950: '#080E1C',
+            },
+            sun: {
+              300: '#FDE047',
+              400: '#FACC15',
+              500: '#F5C518',
+              600: '#D9A708',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- マイクロアニメーション・スクロール・SafeArea調整用の補助スタイル -->
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* スクロールバーを目立たなくする */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* タブ切替時の滑らかなフェード・スライド */
+    @keyframes tabEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-tab {
+      animation: tabEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ストリーク更新時の控えめな鼓動 */
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+    }
+    .animate-streak-pop {
+      animation: gentlePulse 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 吐き出しテキストが燃えて溶ける演出 */
+    .vent-burning {
+      transition: opacity 0.9s ease-out, filter 0.9s ease-out, transform 0.9s ease-out;
+      opacity: 0 !important;
+      filter: blur(6px) brightness(1.4);
+      transform: translateY(-10px) scale(0.98);
+    }
+
+    /* モーダルシートアニメーション */
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal {
+      animation: modalSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Safe Area対応の下部余白 */
+    .pb-safe {
+      padding-bottom: max(0.5rem, var(--safe-bottom));
+    }
+  </style>
+</head>
+
+<body class="bg-slate-200 dark:bg-navy-950 text-navy-900 dark:text-slate-100 font-sans min-h-[100dvh] flex items-center justify-center sm:py-4 transition-colors duration-300">
+
+  <!-- アプリ本体フレーム（スマホでは全画面、PCでは中央460pxの美しいアプリ枠） -->
+  <div id="app-shell" class="relative w-full max-w-[460px] h-[100dvh] sm:h-[min(860px,94dvh)] bg-[#F8FAFC] dark:bg-navy-900 sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-slate-200/80 dark:sm:border-slate-800 flex flex-col overflow-hidden transition-colors duration-300">
+
+    <!-- ==================== ヘッダー ==================== -->
+    <header class="shrink-0 px-5 pt-4 pb-3 bg-[#F8FAFC]/90 dark:bg-navy-900/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 z-20 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <!-- ロゴマーク（小さな灯り） -->
+          <span class="w-2.5 h-2.5 rounded-full bg-sun-500 shadow-[0_0_10px_rgba(245,197,24,0.7)] shrink-0"></span>
+          <span class="text-xs font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400">Tomori</span>
+        </div>
+        <h1 id="header-title" class="text-lg font-bold tracking-tight text-navy-900 dark:text-white truncate mt-0.5">
+          --月--日 (-)
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- 連続記録（ストリーク）バッジ -->
+        <button id="header-streak-btn" type="button" title="連続記録日数" class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-400/25 text-amber-800 dark:text-sun-400 text-xs font-semibold transition active:scale-95">
+          <svg class="w-4 h-4 text-sun-500 dark:text-sun-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.75 2.25c.27 2.4-.72 4.31-2.06 5.65C9.45 9.14 8.25 10.5 8.25 12.75c0 2.07 1.68 3.75 3.75 3.75s3.75-1.68 3.75-3.75c0-.95-.35-1.83-.93-2.5 1.88 1.07 3.18 3.1 3.18 5.5 0 3.59-2.91 6.5-6.5 6.5S5 19.34 5 15.75c0-3.39 2.02-6.11 4.28-8.23 1.48-1.39 2.86-2.95 3.47-5.27z"/>
+          </svg>
+          <span id="header-streak-count">0日</span>
+        </button>
+
+        <!-- ライト／ダークモード切替ボタン -->
+        <button id="header-theme-btn" type="button" aria-label="テーマを切り替える" class="w-11 h-11 rounded-full flex items-center justify-center bg-white dark:bg-navy-800 border border-slate-200/80 dark:border-slate-700 text-navy-800 dark:text-sun-400 shadow-sm hover:bg-slate-50 dark:hover:bg-navy-700 transition active:scale-95">
+          <!-- 月アイコン（ライト時に表示） -->
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <!-- 太陽アイコン（ダーク時に表示） -->
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== メインコンテンツ（スクロール領域） ==================== -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8 space-y-5">
+
+      <!-- ============================================================
+           タブ 1：記録画面（「書く」）
+      ============================================================ -->
+      <section id="view-write" class="space-y-5 animate-tab">
+
+        <!-- 過去の自分からカード -->
+        <div id="past-me-card" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-800 to-navy-900 dark:from-[#16233E] dark:to-[#111B30] text-white p-4 shadow-md border border-navy-700/40 dark:border-slate-700/60">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sun-500/20 text-sun-400">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l2.4 7.4h7.6l-6.15 4.47 2.35 7.43L12 16.85 5.8 21.3l2.35-7.43L2 9.4h7.6L12 2z"/>
+                </svg>
+              </span>
+              <span class="text-xs font-semibold tracking-wide text-sun-400">過去の自分から</span>
+              <span id="past-me-date" class="text-[11px] text-slate-300/80"></span>
+            </div>
+            <button id="btn-shuffle-past" type="button" aria-label="別の記録を見る" class="w-9 h-9 -mr-1 -mt-1 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition active:scale-90">
+              <svg id="shuffle-icon" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+            </button>
+          </div>
+          <p id="past-me-text" class="text-sm leading-relaxed text-slate-100 transition-opacity duration-200">
+            記録が少しずつ溜まると、過去の自分のよかったこと・できたことがここに届きます。
+          </p>
+        </div>
+
+        <!-- 気分チェック（5段階） -->
+        <div class="rounded-2xl bg-white dark:bg-navy-800/80 p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/70">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-navy-900 dark:text-slate-100">いまの気分</h2>
+            <span class="text-[11px] text-slate-400 dark:text-slate-400">タップだけでも記録できます</span>
+          </div>
+          <div id="mood-selector" class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="いまの気分を選択">
+            <!-- JSで5段階ボタンを描画 -->
+          </div>
+        </div>
+
+        <!-- 記録モード切替（ピル型セグメントタブ） -->
+        <div>
+          <div id="mode-tabs" class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-200/80 dark:bg-navy-800 border border-slate-200/60 dark:border-slate-700/60" role="tablist">
+            <button type="button" data-mode="good" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
+              よかったこと
+            </button>
+            <button type="button" data-mode="done" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
+              できたこと
+            </button>
+            <button type="button" data-mode="free" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
+              自由メモ
+            </button>
+            <button type="button" data-mode="vent" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
+              吐き出し
+            </button>
+          </div>
+        </div>
+
+        <!-- モード別入力エリア -->
+        <div class="rounded-2xl bg-white dark:bg-navy-800/80 p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/70">
+
+          <!-- 1) よかったこと（スリーグッドシングス） -->
+          <div id="panel-good" class="mode-panel space-y-3">
+            <div>
+              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">今日よかったこと</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">小さなことで大丈夫。1つだけでも記録できます。</p>
+            </div>
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-sun-400 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                <input id="good-input-1" type="text" placeholder="例：朝のコーヒーが美味しかった" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-sun-400 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                <input id="good-input-2" type="text" placeholder="例：空がきれいで少し気持ちよかった" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-sun-400 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                <input id="good-input-3" type="text" placeholder="例：気になっていた連絡を返せた" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2) できたこと（小さな達成ログ） -->
+          <div id="panel-done" class="mode-panel hidden space-y-3.5">
+            <div>
+              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">今日できたこと</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">当たり前に思えることも、立派な前進です。</p>
+            </div>
+            <!-- クイックチップ -->
+            <div>
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">タップして追加</p>
+              <div id="done-quick-chips" class="flex flex-wrap gap-2">
+                <!-- JSでチップを描画 -->
+              </div>
+            </div>
+            <!-- 自由追記エリア -->
+            <div>
+              <textarea id="done-textarea" rows="3" placeholder="ほかにもできたことがあれば自由に書いてみましょう（改行で複数入力できます）" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition resize-none"></textarea>
+            </div>
+          </div>
+
+          <!-- 3) 自由メモ -->
+          <div id="panel-free" class="mode-panel hidden space-y-3.5">
+            <div>
+              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">自由メモ</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">頭に浮かんだことや気づきをそのまま残せます。</p>
+            </div>
+            <textarea id="free-textarea" rows="5" placeholder="今日感じたこと、気づいたこと、残しておきたい言葉など..." class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition resize-none"></textarea>
+
+            <!-- タグ選択＆入力 -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="free-tags-input" class="text-xs font-medium text-slate-500 dark:text-slate-400">タグ（任意）</label>
+                <span class="text-[11px] text-slate-400">カンマ区切り可</span>
+              </div>
+              <div id="free-preset-tags" class="flex flex-wrap gap-1.5">
+                <!-- JSでプリセットタグを描画 -->
+              </div>
+              <input id="free-tags-input" type="text" placeholder="例：仕事, 気づき, リラックス" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-xs text-navy-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
+            </div>
+          </div>
+
+          <!-- 4) 吐き出し（燃やして手放す） -->
+          <div id="panel-vent" class="mode-panel hidden space-y-3.5">
+            <div>
+              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">モヤモヤを吐き出す</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ここに書いた言葉は履歴には残りません。安心して頭の外に出してください。</p>
+            </div>
+
+            <!-- 燃焼パーティクル用ラッパー -->
+            <div id="vent-stage" class="relative rounded-xl overflow-hidden">
+              <textarea id="vent-textarea" rows="5" placeholder="イライラしたこと、不安なこと、誰にも言えない気持ち..." class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/70 focus:border-amber-500 transition resize-none"></textarea>
+              <!-- 炎・光パーティクル描画用Canvas -->
+              <canvas id="burn-canvas" class="pointer-events-none absolute inset-0 w-full h-full hidden"></canvas>
+            </div>
+
+            <!-- ストリーク維持用匿名チェックインオプション -->
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-navy-900/60 border border-slate-200/70 dark:border-slate-700/60 cursor-pointer select-none">
+              <input id="vent-keep-checkin" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-navy-800 dark:accent-sun-500 shrink-0" />
+              <span class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                「感情と向き合った記録」としてカレンダーに足跡を残す<br />
+                <span class="text-[11px] text-slate-400 dark:text-slate-400">※書いた文章は完全に消去され、保存されません</span>
+              </span>
+            </label>
+
+            <!-- 燃やして手放すボタン -->
+            <button id="btn-burn-vent" type="button" class="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.75 2.25c.27 2.4-.72 4.31-2.06 5.65C9.45 9.14 8.25 10.5 8.25 12.75c0 2.07 1.68 3.75 3.75 3.75s3.75-1.68 3.75-3.75c0-.95-.35-1.83-.93-2.5 1.88 1.07 3.18 3.1 3.18 5.5 0 3.59-2.91 6.5-6.5 6.5S5 19.34 5 15.75c0-3.39 2.02-6.11 4.28-8.23 1.48-1.39 2.86-2.95 3.47-5.27z"/>
+              </svg>
+              <span>燃やして手放す</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 保存ボタン（よかったこと・できたこと・自由メモ用） -->
+        <div id="save-action-wrap">
+          <button id="btn-save-entry" type="button" class="w-full min-h-[52px] rounded-2xl bg-navy-800 hover:bg-navy-900 dark:bg-sun-500 dark:hover:bg-sun-400 text-white dark:text-navy-950 font-semibold text-sm shadow-md shadow-navy-900/15 dark:shadow-sun-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="btn-save-label">記録を保存する</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ============================================================
+           タブ 2：振り返り画面（「振り返り」）
+      ============================================================ -->
+      <section id="view-reflect" class="hidden space-y-4 animate-tab">
+
+        <!-- サンプルデータ案内バナー（サンプルが残っている間のみ表示） -->
+        <div id="sample-banner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
