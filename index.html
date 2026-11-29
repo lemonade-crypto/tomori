@@ -1,343 +1,1958 @@
 <!DOCTYPE html>
-<html lang="ja" class="antialiased">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Tomori — 自分の味方になるジャーナル</title>
-
-  <!-- PWA / スマホのホーム画面追加用メタタグ -->
+  <meta name="theme-color" content="#FAF7F2" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-status" />
   <meta name="apple-mobile-web-app-title" content="Tomori" />
-  <meta name="theme-color" content="#F8FAFC" id="meta-theme-color" />
-  <meta name="description" content="日々の小さなよかったこと・できたことを記録し、自己肯定感を穏やかに高めるパーソナルジャーナル。" />
-
-  <!-- フォント（オフライン時はシステムフォントへ自然にフォールバック） -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans JP"', '-apple-system', 'BlinkMacSystemFont', '"Hiragino Sans"', '"Yu Gothic"', 'sans-serif'],
-          },
-          colors: {
-            navy: {
-              50: '#F1F5F9',
-              100: '#E2E8F0',
-              700: '#24365B',
-              800: '#1B2A4A',
-              900: '#0F172A',
-              950: '#080E1C',
-            },
-            sun: {
-              300: '#FDE047',
-              400: '#FACC15',
-              500: '#F5C518',
-              600: '#D9A708',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- マイクロアニメーション・スクロール・SafeArea調整用の補助スタイル -->
+  <title>Tomori - やさしいジャーナル</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%232C241E'/%3E%3Ccircle cx='64' cy='64' r='36' fill='%23F2994A' opacity='0.22'/%3E%3Cpath d='M64 26c12 18 24 30 24 46a24 24 0 1 1-48 0c0-16 12-28 24-46z' fill='%23F2994A'/%3E%3Cpath d='M64 48c7 11 13 18 13 27a13 13 0 1 1-26 0c0-9 6-16 13-27z' fill='%23FFE0A3'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%232C241E'/%3E%3Ccircle cx='90' cy='92' r='52' fill='%23F2994A' opacity='0.24'/%3E%3Cpath d='M90 36c17 26 34 43 34 65a34 34 0 1 1-68 0c0-22 17-39 34-65z' fill='%23F2994A'/%3E%3Cpath d='M90 67c10 15 18 25 18 38a18 18 0 1 1-36 0c0-13 8-23 18-38z' fill='%23FFE0A3'/%3E%3C/svg%3E" />
   <style>
     :root {
+      --bg: #FAF7F2;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #F2ECE4;
+      --text: #2D2620;
+      --text-muted: #7C7066;
+      --border: #E8DFD3;
+      --accent: #D97736;
+      --accent-soft: rgba(217, 119, 54, 0.14);
+      --accent-hover: #C26425;
+      --good: #4A9B7F;
+      --good-soft: rgba(74, 155, 127, 0.14);
+      --done: #547AA5;
+      --done-soft: rgba(84, 122, 165, 0.14);
+      --memo: #9368A6;
+      --memo-soft: rgba(147, 104, 166, 0.14);
+      --vent: #D15B47;
+      --vent-soft: rgba(209, 91, 71, 0.14);
+      --shadow: 0 4px 18px rgba(45, 38, 32, 0.06);
+      --heat-0: #EFE8DE;
+      --heat-1: #F8D9BC;
+      --heat-2: #F2B582;
+      --heat-3: #E68E4C;
+      --heat-4: #C96623;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --nav-height: 68px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
     }
 
-    html, body {
-      overscroll-behavior-y: none;
+    [data-theme="dark"] {
+      --bg: #151210;
+      --bg-elevated: #1F1B18;
+      --bg-subtle: #2A2420;
+      --text: #F4EDE4;
+      --text-muted: #A69A8E;
+      --border: #332C26;
+      --accent: #F2994A;
+      --accent-soft: rgba(242, 153, 74, 0.16);
+      --accent-hover: #FFA95C;
+      --good: #62B99A;
+      --good-soft: rgba(98, 185, 154, 0.16);
+      --done: #739CC9;
+      --done-soft: rgba(115, 156, 201, 0.16);
+      --memo: #B78DCA;
+      --memo-soft: rgba(183, 141, 202, 0.16);
+      --vent: #EA735E;
+      --vent-soft: rgba(234, 115, 94, 0.16);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --heat-0: #27221E;
+      --heat-1: #4B321F;
+      --heat-2: #7A4B25;
+      --heat-3: #B56C30;
+      --heat-4: #F2994A;
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* スクロールバーを目立たなくする */
-    .no-scrollbar::-webkit-scrollbar {
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+      line-height: 1.6;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(var(--nav-height) + var(--safe-bottom) + 28px);
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .date-pill button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 0 3px;
+      line-height: 1;
+    }
+
+    .date-pill button:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Mood Selector */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .mood-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mood-btn .mood-emoji {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .mood-btn .mood-label {
+      font-size: 0.66rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mood-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 10px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .mode-tab .mode-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .mode-tab.active[data-mode="good"] {
+      background: var(--good-soft);
+      border-color: var(--good);
+      color: var(--good);
+    }
+    .mode-tab.active[data-mode="done"] {
+      background: var(--done-soft);
+      border-color: var(--done);
+      color: var(--done);
+    }
+    .mode-tab.active[data-mode="memo"] {
+      background: var(--memo-soft);
+      border-color: var(--memo);
+      color: var(--memo);
+    }
+    .mode-tab.active[data-mode="vent"] {
+      background: var(--vent-soft);
+      border-color: var(--vent);
+      color: var(--vent);
+    }
+
+    /* Mode Panels */
+    .mode-panel {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .mode-panel.active {
+      display: block;
     }
 
-    /* タブ切替時の滑らかなフェード・スライド */
-    @keyframes tabEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .animate-tab {
-      animation: tabEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    /* Form Controls */
+    .input-group {
+      margin-bottom: 10px;
     }
 
-    /* ストリーク更新時の控えめな鼓動 */
-    @keyframes gentlePulse {
-      0%, 100% { transform: scale(1); }
-      45% { transform: scale(1.1); }
-    }
-    .animate-streak-pop {
-      animation: gentlePulse 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    .good-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    /* 吐き出しテキストが燃えて溶ける演出 */
-    .vent-burning {
-      transition: opacity 0.9s ease-out, filter 0.9s ease-out, transform 0.9s ease-out;
-      opacity: 0 !important;
-      filter: blur(6px) brightness(1.4);
+    .good-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--good-soft);
+      color: var(--good);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg-subtle);
+      color: var(--text);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    /* Quick Chips & Tags */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.selected {
+      background: var(--memo-soft);
+      border-color: var(--memo);
+      color: var(--memo);
+    }
+
+    .chip.done-chip:hover, .chip.done-chip.flash {
+      background: var(--done-soft);
+      border-color: var(--done);
+      color: var(--done);
+    }
+
+    .tag-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag-add-row input {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.18s ease, background 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-good { background: var(--good); color: #FFFFFF; }
+    .btn-done { background: var(--done); color: #FFFFFF; }
+    .btn-memo { background: var(--memo); color: #FFFFFF; }
+    .btn-vent {
+      background: linear-gradient(135deg, #D95338, #E8833A);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--vent-soft);
+      color: var(--vent);
+      border: 1px solid var(--vent);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    /* Vent Box & Fire Canvas */
+    .vent-stage {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .vent-stage textarea {
+      min-height: 124px;
+      transition: opacity 0.6s ease, filter 0.6s ease, transform 0.6s ease;
+    }
+
+    .vent-stage.burning textarea {
+      opacity: 0;
+      filter: blur(5px);
       transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
     }
 
-    /* モーダルシートアニメーション */
-    @keyframes modalSlideUp {
-      from { opacity: 0; transform: translateY(20px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .animate-modal {
-      animation: modalSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    #fire-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
     }
 
-    /* Safe Area対応の下部余白 */
-    .pb-safe {
-      padding-bottom: max(0.5rem, var(--safe-bottom));
+    .vent-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+    }
+
+    .vent-message {
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent);
+      min-height: 22px;
+      margin-top: 8px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .vent-message.show {
+      opacity: 1;
+    }
+
+    /* Entries List */
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-item {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      border-left: 4px solid var(--accent);
+      position: relative;
+    }
+
+    .entry-item.type-good { border-left-color: var(--good); }
+    .entry-item.type-done { border-left-color: var(--done); }
+    .entry-item.type-memo { border-left-color: var(--memo); }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .entry-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+    .type-good .entry-badge { background: var(--good-soft); color: var(--good); }
+    .type-done .entry-badge { background: var(--done-soft); color: var(--done); }
+    .type-memo .entry-badge { background: var(--memo-soft); color: var(--memo); }
+
+    .entry-body {
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .entry-good-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+
+    .entry-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .entry-tag {
+      font-size: 0.72rem;
+      color: var(--memo);
+      background: var(--memo-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .delete-btn:hover {
+      background: var(--vent-soft);
+      color: var(--vent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Review / Heatmap */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-nav button {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .cal-month-label {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--heat-0);
+      color: var(--text);
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.heat-1 { background: var(--heat-1); }
+    .cal-cell.heat-2 { background: var(--heat-2); }
+    .cal-cell.heat-3 { background: var(--heat-3); color: #FFF; }
+    .cal-cell.heat-4 { background: var(--heat-4); color: #FFF; }
+
+    .cal-cell.today {
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+
+    .cal-cell.selected {
+      border-color: var(--text);
+      transform: scale(1.05);
+    }
+
+    .cal-mood-dot {
+      font-size: 0.62rem;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    .heat-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 10px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .heat-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .setting-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border);
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px);
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
-
-<body class="bg-slate-200 dark:bg-navy-950 text-navy-900 dark:text-slate-100 font-sans min-h-[100dvh] flex items-center justify-center sm:py-4 transition-colors duration-300">
-
-  <!-- アプリ本体フレーム（スマホでは全画面、PCでは中央460pxの美しいアプリ枠） -->
-  <div id="app-shell" class="relative w-full max-w-[460px] h-[100dvh] sm:h-[min(860px,94dvh)] bg-[#F8FAFC] dark:bg-navy-900 sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-slate-200/80 dark:sm:border-slate-800 flex flex-col overflow-hidden transition-colors duration-300">
-
-    <!-- ==================== ヘッダー ==================== -->
-    <header class="shrink-0 px-5 pt-4 pb-3 bg-[#F8FAFC]/90 dark:bg-navy-900/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 z-20 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <!-- ロゴマーク（小さな灯り） -->
-          <span class="w-2.5 h-2.5 rounded-full bg-sun-500 shadow-[0_0_10px_rgba(245,197,24,0.7)] shrink-0"></span>
-          <span class="text-xs font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400">Tomori</span>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5C15.5 7 18.5 10.5 18.5 14.5a6.5 6.5 0 1 1-13 0c0-4 3-7.5 6.5-12z" fill="var(--accent)"/>
+            <path d="M12 9.5c2 2.6 3.5 4.4 3.5 6.6a3.5 3.5 0 1 1-7 0c0-2.2 1.5-4 3.5-6.6z" fill="#FFE6B3"/>
+          </svg>
         </div>
-        <h1 id="header-title" class="text-lg font-bold tracking-tight text-navy-900 dark:text-white truncate mt-0.5">
-          --月--日 (-)
-        </h1>
+        <div>
+          <h1 class="brand-title">Tomori</h1>
+          <div class="brand-sub">小さな灯りを集めるジャーナル</div>
+        </div>
       </div>
-
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- 連続記録（ストリーク）バッジ -->
-        <button id="header-streak-btn" type="button" title="連続記録日数" class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-400/25 text-amber-800 dark:text-sun-400 text-xs font-semibold transition active:scale-95">
-          <svg class="w-4 h-4 text-sun-500 dark:text-sun-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12.75 2.25c.27 2.4-.72 4.31-2.06 5.65C9.45 9.14 8.25 10.5 8.25 12.75c0 2.07 1.68 3.75 3.75 3.75s3.75-1.68 3.75-3.75c0-.95-.35-1.83-.93-2.5 1.88 1.07 3.18 3.1 3.18 5.5 0 3.59-2.91 6.5-6.5 6.5S5 19.34 5 15.75c0-3.39 2.02-6.11 4.28-8.23 1.48-1.39 2.86-2.95 3.47-5.27z"/>
-          </svg>
-          <span id="header-streak-count">0日</span>
-        </button>
-
-        <!-- ライト／ダークモード切替ボタン -->
-        <button id="header-theme-btn" type="button" aria-label="テーマを切り替える" class="w-11 h-11 rounded-full flex items-center justify-center bg-white dark:bg-navy-800 border border-slate-200/80 dark:border-slate-700 text-navy-800 dark:text-sun-400 shadow-sm hover:bg-slate-50 dark:hover:bg-navy-700 transition active:scale-95">
-          <!-- 月アイコン（ライト時に表示） -->
-          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <!-- 太陽アイコン（ダーク時に表示） -->
-          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
+      <div class="date-pill" id="date-switcher">
+        <button type="button" id="btn-prev-day" aria-label="前の日">‹</button>
+        <span id="current-date-label">今日</span>
+        <button type="button" id="btn-next-day" aria-label="次の日">›</button>
       </div>
     </header>
 
-    <!-- ==================== メインコンテンツ（スクロール領域） ==================== -->
-    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8 space-y-5">
-
-      <!-- ============================================================
-           タブ 1：記録画面（「書く」）
-      ============================================================ -->
-      <section id="view-write" class="space-y-5 animate-tab">
-
-        <!-- 過去の自分からカード -->
-        <div id="past-me-card" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-800 to-navy-900 dark:from-[#16233E] dark:to-[#111B30] text-white p-4 shadow-md border border-navy-700/40 dark:border-slate-700/60">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sun-500/20 text-sun-400">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2l2.4 7.4h7.6l-6.15 4.47 2.35 7.43L12 16.85 5.8 21.3l2.35-7.43L2 9.4h7.6L12 2z"/>
-                </svg>
-              </span>
-              <span class="text-xs font-semibold tracking-wide text-sun-400">過去の自分から</span>
-              <span id="past-me-date" class="text-[11px] text-slate-300/80"></span>
-            </div>
-            <button id="btn-shuffle-past" type="button" aria-label="別の記録を見る" class="w-9 h-9 -mr-1 -mt-1 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition active:scale-90">
-              <svg id="shuffle-icon" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 3 21 3 21 8"></polyline>
-                <line x1="4" y1="20" x2="21" y2="3"></line>
-                <polyline points="21 16 21 21 16 21"></polyline>
-                <line x1="15" y1="15" x2="21" y2="21"></line>
-                <line x1="4" y1="4" x2="9" y2="9"></line>
-              </svg>
-            </button>
-          </div>
-          <p id="past-me-text" class="text-sm leading-relaxed text-slate-100 transition-opacity duration-200">
-            記録が少しずつ溜まると、過去の自分のよかったこと・できたことがここに届きます。
-          </p>
+    <!-- VIEW 1: RECORD -->
+    <section id="view-record" class="view active">
+      <!-- Mood Check -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">いまの気分</h2>
+          <span class="card-hint" id="mood-status-hint">タップして記録</span>
         </div>
-
-        <!-- 気分チェック（5段階） -->
-        <div class="rounded-2xl bg-white dark:bg-navy-800/80 p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/70">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-navy-900 dark:text-slate-100">いまの気分</h2>
-            <span class="text-[11px] text-slate-400 dark:text-slate-400">タップだけでも記録できます</span>
-          </div>
-          <div id="mood-selector" class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="いまの気分を選択">
-            <!-- JSで5段階ボタンを描画 -->
-          </div>
-        </div>
-
-        <!-- 記録モード切替（ピル型セグメントタブ） -->
-        <div>
-          <div id="mode-tabs" class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-200/80 dark:bg-navy-800 border border-slate-200/60 dark:border-slate-700/60" role="tablist">
-            <button type="button" data-mode="good" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
-              よかったこと
-            </button>
-            <button type="button" data-mode="done" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
-              できたこと
-            </button>
-            <button type="button" data-mode="free" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
-              自由メモ
-            </button>
-            <button type="button" data-mode="vent" role="tab" class="mode-tab min-h-[40px] rounded-xl text-xs font-semibold transition-all duration-200 px-1">
-              吐き出し
-            </button>
-          </div>
-        </div>
-
-        <!-- モード別入力エリア -->
-        <div class="rounded-2xl bg-white dark:bg-navy-800/80 p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/70">
-
-          <!-- 1) よかったこと（スリーグッドシングス） -->
-          <div id="panel-good" class="mode-panel space-y-3">
-            <div>
-              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">今日よかったこと</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">小さなことで大丈夫。1つだけでも記録できます。</p>
-            </div>
-            <div class="space-y-2.5">
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-sun-400 text-xs font-bold flex items-center justify-center shrink-0">1</span>
-                <input id="good-input-1" type="text" placeholder="例：朝のコーヒーが美味しかった" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-sun-400 text-xs font-bold flex items-center justify-center shrink-0">2</span>
-                <input id="good-input-2" type="text" placeholder="例：空がきれいで少し気持ちよかった" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-sun-400 text-xs font-bold flex items-center justify-center shrink-0">3</span>
-                <input id="good-input-3" type="text" placeholder="例：気になっていた連絡を返せた" class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
-              </div>
-            </div>
-          </div>
-
-          <!-- 2) できたこと（小さな達成ログ） -->
-          <div id="panel-done" class="mode-panel hidden space-y-3.5">
-            <div>
-              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">今日できたこと</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">当たり前に思えることも、立派な前進です。</p>
-            </div>
-            <!-- クイックチップ -->
-            <div>
-              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-2">タップして追加</p>
-              <div id="done-quick-chips" class="flex flex-wrap gap-2">
-                <!-- JSでチップを描画 -->
-              </div>
-            </div>
-            <!-- 自由追記エリア -->
-            <div>
-              <textarea id="done-textarea" rows="3" placeholder="ほかにもできたことがあれば自由に書いてみましょう（改行で複数入力できます）" class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition resize-none"></textarea>
-            </div>
-          </div>
-
-          <!-- 3) 自由メモ -->
-          <div id="panel-free" class="mode-panel hidden space-y-3.5">
-            <div>
-              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">自由メモ</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">頭に浮かんだことや気づきをそのまま残せます。</p>
-            </div>
-            <textarea id="free-textarea" rows="5" placeholder="今日感じたこと、気づいたこと、残しておきたい言葉など..." class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition resize-none"></textarea>
-
-            <!-- タグ選択＆入力 -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label for="free-tags-input" class="text-xs font-medium text-slate-500 dark:text-slate-400">タグ（任意）</label>
-                <span class="text-[11px] text-slate-400">カンマ区切り可</span>
-              </div>
-              <div id="free-preset-tags" class="flex flex-wrap gap-1.5">
-                <!-- JSでプリセットタグを描画 -->
-              </div>
-              <input id="free-tags-input" type="text" placeholder="例：仕事, 気づき, リラックス" class="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-xs text-navy-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sun-500/70 focus:border-sun-500 transition" />
-            </div>
-          </div>
-
-          <!-- 4) 吐き出し（燃やして手放す） -->
-          <div id="panel-vent" class="mode-panel hidden space-y-3.5">
-            <div>
-              <h3 class="text-sm font-semibold text-navy-900 dark:text-white">モヤモヤを吐き出す</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ここに書いた言葉は履歴には残りません。安心して頭の外に出してください。</p>
-            </div>
-
-            <!-- 燃焼パーティクル用ラッパー -->
-            <div id="vent-stage" class="relative rounded-xl overflow-hidden">
-              <textarea id="vent-textarea" rows="5" placeholder="イライラしたこと、不安なこと、誰にも言えない気持ち..." class="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-navy-900/80 border border-slate-200 dark:border-slate-700 text-sm leading-relaxed text-navy-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/70 focus:border-amber-500 transition resize-none"></textarea>
-              <!-- 炎・光パーティクル描画用Canvas -->
-              <canvas id="burn-canvas" class="pointer-events-none absolute inset-0 w-full h-full hidden"></canvas>
-            </div>
-
-            <!-- ストリーク維持用匿名チェックインオプション -->
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-navy-900/60 border border-slate-200/70 dark:border-slate-700/60 cursor-pointer select-none">
-              <input id="vent-keep-checkin" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-navy-800 dark:accent-sun-500 shrink-0" />
-              <span class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                「感情と向き合った記録」としてカレンダーに足跡を残す<br />
-                <span class="text-[11px] text-slate-400 dark:text-slate-400">※書いた文章は完全に消去され、保存されません</span>
-              </span>
-            </label>
-
-            <!-- 燃やして手放すボタン -->
-            <button id="btn-burn-vent" type="button" class="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold text-sm shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12.75 2.25c.27 2.4-.72 4.31-2.06 5.65C9.45 9.14 8.25 10.5 8.25 12.75c0 2.07 1.68 3.75 3.75 3.75s3.75-1.68 3.75-3.75c0-.95-.35-1.83-.93-2.5 1.88 1.07 3.18 3.1 3.18 5.5 0 3.59-2.91 6.5-6.5 6.5S5 19.34 5 15.75c0-3.39 2.02-6.11 4.28-8.23 1.48-1.39 2.86-2.95 3.47-5.27z"/>
-              </svg>
-              <span>燃やして手放す</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 保存ボタン（よかったこと・できたこと・自由メモ用） -->
-        <div id="save-action-wrap">
-          <button id="btn-save-entry" type="button" class="w-full min-h-[52px] rounded-2xl bg-navy-800 hover:bg-navy-900 dark:bg-sun-500 dark:hover:bg-sun-400 text-white dark:text-navy-950 font-semibold text-sm shadow-md shadow-navy-900/15 dark:shadow-sun-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span id="btn-save-label">記録を保存する</span>
+        <div class="mood-grid" id="mood-grid">
+          <button type="button" class="mood-btn" data-mood="5">
+            <span class="mood-emoji">☀️</span>
+            <span class="mood-label">とても良い</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="4">
+            <span class="mood-emoji">🌤️</span>
+            <span class="mood-label">良い</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="3">
+            <span class="mood-emoji">☁️</span>
+            <span class="mood-label">ふつう</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="2">
+            <span class="mood-emoji">🌧️</span>
+            <span class="mood-label">少し疲れ</span>
+          </button>
+          <button type="button" class="mood-btn" data-mood="1">
+            <span class="mood-emoji">🌙</span>
+            <span class="mood-label">しんどい</span>
           </button>
         </div>
+      </div>
 
-      </section>
+      <!-- Mode Tabs -->
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-mode="good" role="tab">
+          <span class="mode-icon">✨</span>
+          <span>よかったこと</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="done" role="tab">
+          <span class="mode-icon">🌱</span>
+          <span>できたこと</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="memo" role="tab">
+          <span class="mode-icon">📝</span>
+          <span>自由メモ</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="vent" role="tab">
+          <span class="mode-icon">🔥</span>
+          <span>吐き出し</span>
+        </button>
+      </div>
 
-      <!-- ============================================================
-           タブ 2：振り返り画面（「振り返り」）
-      ============================================================ -->
-      <section id="view-reflect" class="hidden space-y-4 animate-tab">
+      <!-- Mode Input Card -->
+      <div class="card">
+        <!-- 1. Three Good Things -->
+        <div class="mode-panel active" id="panel-good">
+          <div class="card-header">
+            <h2 class="card-title">✨ スリーグッドシングス</h2>
+            <span class="card-hint">1つだけでもOK</span>
+          </div>
+          <div class="good-row">
+            <span class="good-num">1</span>
+            <input type="text" id="good-1" placeholder="ごはんがおいしかった、天気がよかった…" />
+          </div>
+          <div class="good-row">
+            <span class="good-num">2</span>
+            <input type="text" id="good-2" placeholder="ちょっとした嬉しい瞬間" />
+          </div>
+          <div class="good-row">
+            <span class="good-num">3</span>
+            <input type="text" id="good-3" placeholder="今日ほっとしたこと" />
+          </div>
+          <button type="button" class="btn btn-good" id="save-good-btn">よかったことを保存</button>
+        </div>
 
-        <!-- サンプルデータ案内バナー（サンプルが残っている間のみ表示） -->
-        <div id="sample-banner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 p-3.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
+        <!-- 2. Done Log with Quick Chips -->
+        <div class="mode-panel" id="panel-done">
+          <div class="card-header">
+            <h2 class="card-title">🌱 できたことログ</h2>
+            <span class="card-hint">タップで即追加</span>
+          </div>
+          <div class="chips-wrap" id="done-chips"></div>
+          <div class="input-group">
+            <input type="text" id="done-input" placeholder="自分で入力する（例：メールを1通返した）" />
+          </div>
+          <button type="button" class="btn btn-done" id="save-done-btn">できたことを記録</button>
+        </div>
+
+        <!-- 3. Free Memo with Tags -->
+        <div class="mode-panel" id="panel-memo">
+          <div class="card-header">
+            <h2 class="card-title">📝 タグ付き自由メモ</h2>
+            <span class="card-hint">思いつくままに</span>
+          </div>
+          <div class="chips-wrap" id="memo-tags"></div>
+          <div class="tag-add-row">
+            <input type="text" id="custom-tag-input" placeholder="新しいタグを追加（例：本）" />
+            <button type="button" class="btn btn-secondary btn-sm" id="add-tag-btn">追加</button>
+          </div>
+          <div class="input-group">
+            <textarea id="memo-input" placeholder="今の気持ちや気づきを自由に書いてみましょう…"></textarea>
+          </div>
+          <button type="button" class="btn btn-memo" id="save-memo-btn">メモを保存</button>
+        </div>
+
+        <!-- 4. Venting with Fire Particles -->
+        <div class="mode-panel" id="panel-vent">
+          <div class="card-header">
+            <h2 class="card-title">🔥 吐き出し</h2>
+            <span class="card-hint">記録には残りません</span>
+          </div>
+          <p class="vent-note">モヤモヤやイライラを書き出して、炎で燃やして手放しましょう。文字は保存されずに消えます。</p>
+          <div class="vent-stage" id="vent-stage">
+            <textarea id="vent-input" placeholder="ここに何でも吐き出して大丈夫です…"></textarea>
+            <canvas id="fire-canvas"></canvas>
+          </div>
+          <button type="button" class="btn btn-vent" id="burn-vent-btn">🔥 燃やして手放す</button>
+          <div class="vent-message" id="vent-message"></div>
+        </div>
+      </div>
+
+      <!-- Today's Entries -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="day-entries-title">この日の記録</h2>
+          <span class="card-hint" id="day-entries-count">0件</span>
+        </div>
+        <div class="entry-list" id="day-entries-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: REVIEW (HEATMAP CALENDAR) -->
+    <section id="view-review" class="view">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="stat-days">0</div>
+          <div class="stat-label">記録した日数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">集めた灯り</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-label">連続日数</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cal-nav">
+          <button type="button" id="cal-prev-month" aria-label="前の月">‹</button>
+          <div class="cal-month-label" id="cal-month-label">2026年11月</div>
+          <button type="button" id="cal-next-month" aria-label="次の月">›</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="heat-legend">
+          <span>少</span>
+          <span class="heat-swatch" style="background:var(--heat-0)"></span>
+          <span class="heat-swatch" style="background:var(--heat-1)"></span>
+          <span class="heat-swatch" style="background:var(--heat-2)"></span>
+          <span class="heat-swatch" style="background:var(--heat-3)"></span>
+          <span class="heat-swatch" style="background:var(--heat-4)"></span>
+          <span>多</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="review-selected-date">選択した日の振り返り</h2>
+          <span class="card-hint" id="review-selected-mood"></span>
+        </div>
+        <div class="filter-row" id="review-filters">
+          <button type="button" class="filter-pill active" data-filter="all">すべて</button>
+          <button type="button" class="filter-pill" data-filter="good">✨ よかった</button>
+          <button type="button" class="filter-pill" data-filter="done">🌱 できた</button>
+          <button type="button" class="filter-pill" data-filter="memo">📝 メモ</button>
+        </div>
+        <div class="entry-list" id="review-entries-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">表示設定</h2>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">ダークモード</div>
+            <div class="setting-desc">夜にやさしい暗い配色に切り替えます</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="dark-mode-toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">データバックアップ (JSON)</h2>
+        </div>
+        <p class="setting-desc" style="margin-top:0;">
+          記録はこの端末のブラウザ内（localStorage）にのみ保存されます。機種変更やキャッシュ消去に備えて定期的にバックアップできます。
+        </p>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-primary" id="export-json-btn">📤 JSONファイルを書き出す</button>
+          <button type="button" class="btn btn-secondary" id="import-json-trigger">📥 JSONファイルから復元する</button>
+          <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">データ管理</h2>
+        </div>
+        <p class="setting-desc" style="margin-top:0;">
+          手放したモヤモヤの回数：<strong id="vent-count-label">0</strong> 回
+        </p>
+        <button type="button" class="btn btn-danger" id="clear-data-btn">すべての記録を初期化する</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-view="record">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>記録</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="review">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+        <span>振り返り</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <span>設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tomori_journal_v1';
+
+      const MOODS = {
+        5: { emoji: '☀️', label: 'とても良い' },
+        4: { emoji: '🌤️', label: '良い' },
+        3: { emoji: '☁️', label: 'ふつう' },
+        2: { emoji: '🌧️', label: '少し疲れ' },
+        1: { emoji: '🌙', label: 'しんどい' }
+      };
+
+      const DONE_QUICK_CHIPS = [
+        '朝起きられた',
+        'ごはんを食べた',
+        'お水を飲んだ',
+        '外に出た',
+        '仕事・用事をした',
+        'しっかり休んだ',
+        'お風呂に入った',
+        '片づけをした',
+        '自分を労った'
+      ];
+
+      const DEFAULT_TAGS = ['感謝', '気づき', 'がんばった', '好きなこと', '日常'];
+
+      const VENT_MESSAGES = [
+        '燃やして手放しました。少し心が軽くなりますように。',
+        'モヤモヤはあたたかな光になって消えていきました。',
+        'ここまで抱えていた自分、おつかれさまでした。',
+        '吐き出せただけでも一歩前進。深呼吸してみましょう。'
+      ];
+
+      // --- State ---
+      function createInitialData() {
+        return {
+          version: 1,
+          theme: 'light',
+          tags: DEFAULT_TAGS.slice(),
+          moods: {},       // { 'YYYY-MM-DD': 1..5 }
+          entries: [],     // [{ id, date, type, items/text, tags, createdAt }]
+          ventCount: 0
+        };
+      }
+
+      let data = loadData();
+      let selectedDate = getTodayStr();
+      let reviewYear = new Date().getFullYear();
+      let reviewMonth = new Date().getMonth(); // 0-indexed
+      let reviewSelectedDate = getTodayStr();
+      let reviewFilter = 'all';
+      let selectedMemoTags = new Set();
+      let isBurning = false;
+
+      // --- Storage Helpers ---
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialData();
+          const parsed = JSON.parse(raw);
+          return Object.assign(createInitialData(), parsed, {
+            tags: Array.isArray(parsed.tags) && parsed.tags.length ? parsed.tags : DEFAULT_TAGS.slice(),
+            moods: parsed.moods && typeof parsed.moods === 'object' ? parsed.moods : {},
+            entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+            ventCount: typeof parsed.ventCount === 'number' ? parsed.ventCount : 0
+          });
+        } catch (e) {
+          console.error('Failed to load Tomori data:', e);
+          return createInitialData();
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          showToast('保存に失敗しました（容量を確認してください）');
+        }
+      }
+
+      // --- Date Helpers ---
+      function formatDateStr(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTodayStr() {
+        return formatDateStr(new Date());
+      }
+
+      function parseDateStr(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function shiftDate(str, deltaDays) {
+        const dt = parseDateStr(str);
+        dt.setDate(dt.getDate() + deltaDays);
+        return formatDateStr(dt);
+      }
+
+      function formatDisplayDate(str) {
+        const today = getTodayStr();
+        const yesterday = shiftDate(today, -1);
+        const dt = parseDateStr(str);
+        const w = ['日', '月', '火', '水', '木', '金', '土'][dt.getDay()];
+        const md = `${dt.getMonth() + 1}/${dt.getDate()}(${w})`;
+        if (str === today) return `今日 ${md}`;
+        if (str === yesterday) return `昨日 ${md}`;
+        return `${dt.getFullYear()}/${md}`;
+      }
+
+      function formatTime(isoStr) {
+        try {
+          const dt = new Date(isoStr);
+          return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function genId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      // --- Toast ---
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      // --- Theme ---
+      function applyTheme(theme) {
+        data.theme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', data.theme);
+        document.getElementById('dark-mode-toggle').checked = data.theme === 'dark';
+        document.getElementById('meta-theme-color').setAttribute(
+          'content',
+          data.theme === 'dark' ? '#151210' : '#FAF7F2'
+        );
+        document.getElementById('meta-apple-status').setAttribute(
+          'content',
+          data.theme === 'dark' ? 'black-translucent' : 'default'
+        );
+      }
+
+      // --- PWA Manifest (Dynamic Blob) ---
+      function setupManifest() {
+        try {
+          const manifest = {
+            name: 'Tomori - やさしいジャーナル',
+            short_name: 'Tomori',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#FAF7F2',
+            theme_color: '#D97736',
+            lang: 'ja'
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (_) {}
+      }
+
+      // --- Render Record View ---
+      function renderDateHeader() {
+        const label = document.getElementById('current-date-label');
+        const nextBtn = document.getElementById('btn-next-day');
+        label.textContent = formatDisplayDate(selectedDate);
+        nextBtn.disabled = selectedDate >= getTodayStr();
+      }
+
+      function renderMood() {
+        const currentMood = data.moods[selectedDate] || null;
+        document.querySelectorAll('.mood-btn').forEach((btn) => {
+          const val = Number(btn.dataset.mood);
+          btn.classList.toggle('selected', val === currentMood);
+        });
+        const hint = document.getElementById('mood-status-hint');
+        hint.textContent = currentMood
+          ? `${MOODS[currentMood].emoji} ${MOODS[currentMood].label}`
+          : 'タップして記録';
+      }
+
+      function renderDoneChips() {
+        const wrap = document.getElementById('done-chips');
+        wrap.innerHTML = DONE_QUICK_CHIPS.map(
+          (text) => `<button type="button" class="chip done-chip" data-text="${escapeHtml(text)}">+ ${escapeHtml(text)}</button>`
+        ).join('');
+      }
+
+      function renderMemoTags() {
+        const wrap = document.getElementById('memo-tags');
+        wrap.innerHTML = data.tags.map((tag) => {
+          const active = selectedMemoTags.has(tag) ? 'selected' : '';
+          return `<button type="button" class="chip ${active}" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`;
+        }).join('');
+      }
+
+      function renderEntryCard(entry) {
+        const typeMap = {
+          good: { label: '✨ よかったこと', cls: 'type-good' },
+          done: { label: '🌱 できたこと', cls: 'type-done' },
+          memo: { label: '📝 自由メモ', cls: 'type-memo' }
+        };
+        const meta = typeMap[entry.type] || { label: '記録', cls: '' };
+
+        let bodyHtml = '';
+        if (entry.type === 'good' && Array.isArray(entry.items)) {
+          bodyHtml = `<ol class="entry-good-list">${entry.items.map((it) => `<li>${escapeHtml(it)}</li>`).join('')}</ol>`;
+        } else {
+          bodyHtml = `<div class="entry-body">${escapeHtml(entry.text || '')}</div>`;
+        }
+
+        let tagsHtml = '';
+        if (Array.isArray(entry.tags) && entry.tags.length > 0) {
+          tagsHtml = `<div class="entry-tags">${entry.tags.map((t) => `<span class="entry-tag">#${escapeHtml(t)}</span>`).join('')}</div>`;
+        }
+
+        return `
+          <article class="entry-item ${meta.cls}" data-id="${escapeHtml(entry.id)}">
+            <div class="entry-meta">
+              <span class="entry-badge">${meta.label}</span>
+              <div>
+                <span>${formatTime(entry.createdAt)}</span>
+                <button type="button" class="delete-btn" data-delete-id="${escapeHtml(entry.id)}" aria-label="削除">削除</button>
+              </div>
+            </div>
+            ${bodyHtml}
+            ${tagsHtml}
+          </article>
+        `;
+      }
+
+      function renderDayEntries() {
+        const listEl = document.getElementById('day-entries-list');
+        const countEl = document.getElementById('day-entries-count');
+        const titleEl = document.getElementById('day-entries-title');
+
+        titleEl.textContent = selectedDate === getTodayStr() ? '今日の記録' : `${formatDisplayDate(selectedDate)}の記録`;
+
+        const dayEntries = data.entries
+          .filter((e) => e.date === selectedDate)
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+        countEl.textContent = `${dayEntries.length}件`;
+
+        if (dayEntries.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">まだ記録がありません。<br>小さなことをひとつ灯してみましょう。</div>`;
+          return;
+        }
+        listEl.innerHTML = dayEntries.map(renderEntryCard).join('');
+      }
+
+      // --- Render Review View (Stats + Heatmap Calendar) ---
+      function getActivityCountByDate() {
+        const counts = {};
+        data.entries.forEach((e) => {
+          const weight = e.type === 'good' && Array.isArray(e.items) ? e.items.length : 1;
+          counts[e.date] = (counts[e.date] || 0) + weight;
+        });
+        Object.keys(data.moods).forEach((d) => {
+          if (!counts[d]) counts[d] = 1;
+        });
+        return counts;
+      }
+
+      function calcStreak(activityDatesSet) {
+        let streak = 0;
+        let cursor = getTodayStr();
+        if (!activityDatesSet.has(cursor)) {
+          cursor = shiftDate(cursor, -1);
+        }
+        while (activityDatesSet.has(cursor)) {
+          streak += 1;
+          cursor = shiftDate(cursor, -1);
+        }
+        return streak;
+      }
+
+      function renderStats() {
+        const counts = getActivityCountByDate();
+        const activeDates = new Set(Object.keys(counts));
+        let totalLights = 0;
+        data.entries.forEach((e) => {
+          totalLights += e.type === 'good' && Array.isArray(e.items) ? e.items.length : 1;
+        });
+
+        document.getElementById('stat-days').textContent = activeDates.size;
+        document.getElementById('stat-total').textContent = totalLights;
+        document.getElementById('stat-streak').textContent = calcStreak(activeDates);
+        document.getElementById('vent-count-label').textContent = data.ventCount;
+      }
+
+      function renderCalendar() {
+        const label = document.getElementById('cal-month-label');
+        const grid = document.getElementById('cal-grid');
+        label.textContent = `${reviewYear}年${reviewMonth + 1}月`;
+
+        const counts = getActivityCountByDate();
+        const firstDay = new Date(reviewYear, reviewMonth, 1).getDay();
+        const daysInMonth = new Date(reviewYear, reviewMonth + 1, 0).getDate();
+        const todayStr = getTodayStr();
+
+        const cells = [];
+        for (let i = 0; i < firstDay; i++) {
+          cells.push('<div class="cal-cell empty"></div>');
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${reviewYear}-${String(reviewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const cnt = counts[dateStr] || 0;
+          let heatCls = '';
+          if (cnt >= 5) heatCls = 'heat-4';
+          else if (cnt >= 3) heatCls = 'heat-3';
+          else if (cnt >= 2) heatCls = 'heat-2';
+          else if (cnt >= 1) heatCls = 'heat-1';
+
+          const todayCls = dateStr === todayStr ? 'today' : '';
+          const selCls = dateStr === reviewSelectedDate ? 'selected' : '';
+          const moodEmoji = data.moods[dateStr] ? MOODS[data.moods[dateStr]].emoji : '';
+
+          cells.push(`
+            <button type="button" class="cal-cell ${heatCls} ${todayCls} ${selCls}" data-cal-date="${dateStr}">
+              <span>${day}</span>
+              ${moodEmoji ? `<span class="cal-mood-dot">${moodEmoji}</span>` : ''}
+            </button>
+          `);
+        }
+
+        grid.innerHTML = cells.join('');
+      }
+
+      function renderReviewEntries() {
+        const titleEl = document.getElementById('review-selected-date');
+        const moodEl = document.getElementById('review-selected-mood');
+        const listEl = document.getElementById('review-entries-list');
+
+        titleEl.textContent = `${formatDisplayDate(reviewSelectedDate)}の振り返り`;
+        const m = data.moods[reviewSelectedDate];
+        moodEl.textContent = m ? `気分：${MOODS[m].emoji} ${MOODS[m].label}` : '気分の記録なし';
+
+        let list = data.entries.filter((e) => e.date === reviewSelectedDate);
+        if (reviewFilter !== 'all') {
+          list = list.filter((e) => e.type === reviewFilter);
+        }
+        list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+        if (list.length === 0) {
+          listEl.innerHTML = '<div class="empty-state">この日の該当する記録はありません。</div>';
+          return;
+        }
+        listEl.innerHTML = list.map(renderEntryCard).join('');
+      }
+
+      function renderAll() {
+        renderDateHeader();
+        renderMood();
+        renderMemoTags();
+        renderDayEntries();
+        renderStats();
+        renderCalendar();
+        renderReviewEntries();
+      }
+
+      // --- Fire Particle Animation for Venting ---
+      function runFireBurnAnimation(onComplete) {
+        const stage = document.getElementById('vent-stage');
+        const canvas = document.getElementById('fire-canvas');
+        const ctx = canvas.getContext('2d');
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const W = rect.width;
+        const H = rect.height;
+        const particles = [];
+
+        function spawnParticles(count) {
+          for (let i = 0; i < count; i++) {
+            const isEmber = Math.random() < 0.35;
+            particles.push({
+              x: Math.random() * W,
+              y: H - Math.random() * (H * 0.35),
+              vx: (Math.random() - 0.5) * (isEmber ? 1.8 : 1.1),
+              vy: -(1.4 + Math.random() * (isEmber ? 3.2 : 2.2)),
+              radius: isEmber ? 1.8 + Math.random() * 2.5 : 8 + Math.random() * 14,
+              life: 1,
+              decay: isEmber ? 0.012 + Math.random() * 0.015 : 0.02 + Math.random() * 0.02,
+              hue: 12 + Math.random() * 34,
+              isEmber
+            });
+          }
+        }
+
+        stage.classList.add('burning');
+        const startTime = performance.now();
+        const emitDuration = 950;
+
+        function frame(now) {
+          const elapsed = now - startTime;
+          ctx.clearRect(0, 0, W, H);
+
+          if (elapsed < emitDuration) {
+            spawnParticles(9);
+          }
+
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx + Math.sin(elapsed * 0.01 + i) * 0.3;
+            p.y += p.vy;
+            p.life -= p.decay;
+
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+
+            const alpha = Math.max(0, p.life);
+            if (p.isEmber) {
+              ctx.beginPath();
+              ctx.fillStyle = `hsla(${p.hue + 14}, 100%, 72%, ${alpha})`;
+              ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              const r = p.radius * (0.4 + p.life * 0.7);
+              const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+              grad.addColorStop(0, `hsla(${p.hue + 18}, 100%, 78%, ${alpha * 0.85})`);
+              grad.addColorStop(0.5, `hsla(${p.hue}, 96%, 55%, ${alpha * 0.55})`);
+              grad.addColorStop(1, `hsla(${p.hue - 10}, 90%, 40%, 0)`);
+              ctx.beginPath();
+              ctx.fillStyle = grad;
+              ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalCompositeOperation = 'source-over';
+
+          if (elapsed < emitDuration || particles.length > 0) {
+            requestAnimationFrame(frame);
+          } else {
+            ctx.clearRect(0, 0, W, H);
+            stage.classList.remove('burning');
+            if (typeof onComplete === 'function') onComplete();
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // --- Event Listeners ---
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.view;
+            document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${target}`));
+            document.getElementById('date-switcher').style.visibility = target === 'record' ? 'visible' : 'hidden';
+            if (target === 'review') {
+              renderStats();
+              renderCalendar();
+              renderReviewEntries();
+            }
+          });
+        });
+
+        // Date switcher
+        document.getElementById('btn-prev-day').addEventListener('click', () => {
+          selectedDate = shiftDate(selectedDate, -1);
+          renderDateHeader();
+          renderMood();
+          renderDayEntries();
+        });
+
+        document.getElementById('btn-next-day').addEventListener('click', () => {
+          if (selectedDate < getTodayStr()) {
+            selectedDate = shiftDate(selectedDate, 1);
+            renderDateHeader();
+            renderMood();
+            renderDayEntries();
+          }
+        });
+
+        // Mood selection
+        document.getElementById('mood-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.mood-btn');
+          if (!btn) return;
+          const moodVal = Number(btn.dataset.mood);
+          data.moods[selectedDate] = moodVal;
+          saveData();
+          renderMood();
+          renderStats();
+          renderCalendar();
+          showToast(`${MOODS[moodVal].emoji} 気分を記録しました`);
+        });
+
+        // Mode tabs
+        document.querySelectorAll('.mode-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const mode = tab.dataset.mode;
+            document.querySelectorAll('.mode-tab').forEach((t) => t.classList.toggle('active', t === tab));
+            document.querySelectorAll('.mode-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${mode}`));
+          });
+        });
+
+        // Save Three Good Things
+        document.getElementById('save-good-btn').addEventListener('click', () => {
+          const inputs = [
+            document.getElementById('good-1'),
+            document.getElementById('good-2'),
+            document.getElementById('good-3')
+          ];
+          const items = inputs.map((el) => el.value.trim()).filter(Boolean);
+          if (items.length === 0) {
+            showToast('1つ以上入力してみてください');
+            inputs[0].focus();
+            return;
+          }
+          data.entries.push({
+            id: genId(),
+            date: selectedDate,
+            type: 'good',
+            items,
+            createdAt: new Date().toISOString()
+          });
+          inputs.forEach((el) => (el.value = ''));
+          saveData();
+          renderAll();
+          showToast('✨ よかったことを灯しました');
+        });
+
+        // Done Quick Chips
+        document.getElementById('done-chips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.done-chip');
+          if (!chip) return;
+          const text = chip.dataset.text;
+          data.entries.push({
+            id: genId(),
+            date: selectedDate,
+            type: 'done',
+            text,
+            createdAt: new Date().toISOString()
+          });
+          chip.classList.add('flash');
+          setTimeout(() => chip.classList.remove('flash'), 300);
+          saveData();
+          renderAll();
+          showToast(`🌱 「${text}」を記録しました`);
+        });
+
+        // Save Custom Done
+        document.getElementById('save-done-btn').addEventListener('click', () => {
+          const input = document.getElementById('done-input');
+          const text = input.value.trim();
+          if (!text) {
+            showToast('できたことを入力してください');
+            input.focus();
+            return;
+          }
+          data.entries.push({
+            id: genId(),
+            date: selectedDate,
+            type: 'done',
+            text,
+            createdAt: new Date().toISOString()
+          });
+          input.value = '';
+          saveData();
+          renderAll();
+          showToast('🌱 できたことを記録しました');
+        });
+
+        // Memo Tags toggle
+        document.getElementById('memo-tags').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip');
+          if (!chip) return;
+          const tag = chip.dataset.tag;
+          if (selectedMemoTags.has(tag)) selectedMemoTags.delete(tag);
+          else selectedMemoTags.add(tag);
+          renderMemoTags();
+        });
+
+        // Add Custom Tag
+        document.getElementById('add-tag-btn').addEventListener('click', () => {
+          const input = document.getElementById('custom-tag-input');
+          const raw = input.value.trim().replace(/^#+/, '');
+          if (!raw) return;
+          if (!data.tags.includes(raw)) {
+            data.tags.push(raw);
+            saveData();
+          }
+          selectedMemoTags.add(raw);
+          input.value = '';
+          renderMemoTags();
+          showToast(`#${raw} を追加しました`);
+        });
+
+        // Save Memo
+        document.getElementById('save-memo-btn').addEventListener('click', () => {
+          const input = document.getElementById('memo-input');
+          const text = input.value.trim();
+          if (!text) {
+            showToast('メモを入力してください');
+            input.focus();
+            return;
+          }
+          data.entries.push({
+            id: genId(),
+            date: selectedDate,
+            type: 'memo',
+            text,
+            tags: Array.from(selectedMemoTags),
+            createdAt: new Date().toISOString()
+          });
+          input.value = '';
+          selectedMemoTags.clear();
+          saveData();
+          renderAll();
+          showToast('📝 メモを保存しました');
+        });
+
+        // Vent Burn Button
+        document.getElementById('burn-vent-btn').addEventListener('click', () => {
+          if (isBurning) return;
+          const input = document.getElementById('vent-input');
+          const msgEl = document.getElementById('vent-message');
+          if (!input.value.trim()) {
+            showToast('まずはモヤモヤを書き出してみましょう');
+            input.focus();
+            return;
+          }
+          isBurning = true;
+          msgEl.classList.remove('show');
+          runFireBurnAnimation(() => {
+            input.value = '';
+            data.ventCount = (data.ventCount || 0) + 1;
+            saveData();
+            renderStats();
+            msgEl.textContent = VENT_MESSAGES[Math.floor(Math.random() * VENT_MESSAGES.length)];
+            msgEl.classList.add('show');
+            isBurning = false;
+          });
+        });
+
+        // Delete Entry (delegated for both Record & Review views)
+        document.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-delete-id]');
+          if (!btn) return;
+          const id = btn.dataset.deleteId;
+          if (!confirm('この記録を削除しますか？')) return;
+          data.entries = data.entries.filter((entry) => entry.id !== id);
+          saveData();
+          renderAll();
+          showToast('記録を削除しました');
+        });
+
+        // Calendar navigation
+        document.getElementById('cal-prev-month').addEventListener('click', () => {
+          reviewMonth -= 1;
+          if (reviewMonth < 0) {
+            reviewMonth = 11;
+            reviewYear -= 1;
+          }
+          renderCalendar();
+        });
+
+        document.getElementById('cal-next-month').addEventListener('click', () => {
+          reviewMonth += 1;
+          if (reviewMonth > 11) {
+            reviewMonth = 0;
+            reviewYear += 1;
+          }
+          renderCalendar();
+        });
+
+        // Calendar day click
+        document.getElementById('cal-grid').addEventListener('click', (e) => {
+          const cell = e.target.closest('[data-cal-date]');
+          if (!cell) return;
+          reviewSelectedDate = cell.dataset.calDate;
+          renderCalendar();
+          renderReviewEntries();
+        });
+
+        // Review Filters
+        document.getElementById('review-filters').addEventListener('click', (e) => {
+          const pill = e.target.closest('.filter-pill');
+          if (!pill) return;
+          reviewFilter = pill.dataset.filter;
+          document.querySelectorAll('#review-filters .filter-pill').forEach((p) => {
+            p.classList.toggle('active', p === pill);
+          });
+          renderReviewEntries();
+        });
+
+        // Dark mode toggle
+        document.getElementById('dark-mode-toggle').addEventListener('change', (e) => {
+          applyTheme(e.target.checked ? 'dark' : 'light');
+          saveData();
+        });
+
+        // Export JSON
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `tomori-backup-${getTodayStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSONバックアップを保存しました');
+        });
+
+        // Import JSON
+        const importInput = document.getElementById('import-json-input');
+        document.getElementById('import-json-trigger').addEventListener('click', () => {
+          importInput.value = '';
+          importInput.click();
+        });
+
+        importInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries)) {
+                throw new Error('Invalid backup format');
+              }
+              if (!confirm('バックアップファイルの内容で現在のデータを復元しますか？')) return;
+              data = Object.assign(createInitialData(), parsed);
+              applyTheme(data.theme);
+              saveData();
+              renderAll();
+              showToast('バックアップから復元しました');
+            } catch (err) {
+              alert('JSONファイルの読み込みに失敗しました。Tomoriのバックアップファイルかご確認ください。');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Clear All Data
+        document.getElementById('clear-data-btn').addEventListener('click', () => {
+          if (!confirm('すべての記録と気分ログを削除します。この操作は元に戻せません。本当によろしいですか？')) return;
+          const keepTheme = data.theme;
+          data = createInitialData();
+          data.theme = keepTheme;
+          saveData();
+          renderAll();
+          showToast('データを初期化しました');
+        });
+      }
+
+      // --- Init ---
+      setupManifest();
+      applyTheme(data.theme);
+      renderDoneChips();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
